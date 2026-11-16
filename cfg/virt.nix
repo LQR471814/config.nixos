@@ -49,4 +49,8 @@ in
   };
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
+  environment.systemPackages = [
+    pkgs.gvisor
+  ];
 }
