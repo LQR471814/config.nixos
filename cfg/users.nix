@@ -21,6 +21,7 @@
         "dialout"
         "podman"
         "networkmanager"
+        "lpadmin"
       ]; # enable sudo for user
       shell = unstablePkgs.nushell;
     };

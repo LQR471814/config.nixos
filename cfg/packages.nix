@@ -17,7 +17,7 @@
     slurp
     lswt
     egl-wayland
-    libsForQt5.qt5.qtwayland
+    qt5.qtwayland
     libdrm
     river-bedload
     xrdb

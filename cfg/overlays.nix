@@ -24,6 +24,19 @@ let
       '';
     }
   );
+
+  # zig-wayland 0.4.0 emits server postError methods for error enums that
+  # are newer than the requested protocol version, without emitting the type.
+  # Make the two wl_shm error enums visible at v1 so river-bedload builds.
+  riverBedloadWaylandScanner = super.wayland-scanner.overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      xml="$out/share/wayland/wayland.xml"
+      sed -i \
+        -e '/<interface name="wl_shm_pool"/,/<\/interface>/ s/<enum name="error" since="3">/<enum name="error">/' \
+        -e '/<interface name="wl_shm"/,/<\/interface>/ s/<enum name="error" since="3">/<enum name="error">/' \
+        "$xml"
+    '';
+  });
 in
 {
   sandbar = super.stdenv.mkDerivation {
@@ -56,5 +69,14 @@ in
   wireshark = fixSudoGui super.wireshark "";
   gparted = fixSudoGui super.gparted "";
   gnome-disks = fixSudoGui super.gnome-disks "";
+  river-bedload = super.river-bedload.overrideAttrs (_: {
+    buildInputs = builtins.map (
+      package:
+      if super.lib.getName package == "wayland-scanner" then
+        riverBedloadWaylandScanner
+      else
+        package
+    ) super.river-bedload.buildInputs;
+  });
   # virt-manager = fixSudoGui super.virt-manager "";
 }

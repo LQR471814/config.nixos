@@ -9,12 +9,12 @@
     }
   ];
 
-  services.journald = {
-    extraConfig = ''
-      MaxRetentionSec=30day
-      SystemMaxUse=1G
-      SystemMaxFileSize=100M
-    '';
+  services.journald.settings = {
+    Journal = {
+      MaxRetentionSec = "30day";
+      SystemMaxUse = "1G";
+      SystemMaxFileSize = "100M";
+    };
   };
 
   security.pki.certificateFiles = [
