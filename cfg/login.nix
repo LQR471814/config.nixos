@@ -35,25 +35,24 @@ in
             /run/current-system/sw/bin/proptest -M i915 -D /dev/dri/card1 271 connector 266 1
           '';
       river-launcher = pkgs.writeShellScriptBin "river-launcher" ''
-        #!/bin/bash
-
         ${fix-color}
-
         ${builtins.readFile ./launch-river.sh}
       '';
     in
     {
       enable = true;
+      useTextGreeter = true;
       settings.default_session = {
         user = "greeter";
-        command = ''
-          ${lib.getExe' tuigreet "tuigreet"} \
-            --time \
-            --remember \
-            --asterisks \
-            --user-menu \
-            --cmd ${lib.getExe' river-launcher "river-launcher"}
-        '';
+        command = lib.strings.join " " [
+          (lib.getExe' tuigreet "tuigreet")
+          "--time"
+          "--remember"
+          "--asterisks"
+          "--user-menu"
+          "--cmd"
+          (lib.getExe' river-launcher "river-launcher")
+        ];
       };
     };
 }
