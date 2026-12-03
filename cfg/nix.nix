@@ -1,11 +1,5 @@
 _: {
-  nixpkgs.config = {
-    allowUnfree = true;
-    permittedInsecurePackages = [
-      "firefox-esr-140-bin-unwrapped-140.17.0esr"
-    ];
-  };
-
+  nixpkgs.config.allowUnfree = true;
   programs.nixos-cli.enable = true;
   programs.nix-ld.enable = true;
 
