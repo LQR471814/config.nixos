@@ -19,7 +19,6 @@
     egl-wayland
     qt5.qtwayland
     libdrm
-    river-bedload
     xrdb
     at-spi2-core
     accerciser
