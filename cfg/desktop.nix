@@ -62,4 +62,12 @@ in
   security.pam.services.greetd.enableGnomeKeyring = true;
   services.gnome.gnome-keyring.enable = true;
   programs.seahorse.enable = true;
+  programs.kde-pim = {
+    enable = true;
+    kontact = true;
+  };
+  environment.systemPackages = [
+    pkgs.kdePackages.akonadi
+    pkgs.kdePackages.korganizer
+  ];
 }
