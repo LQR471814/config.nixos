@@ -65,9 +65,17 @@ in
   programs.kde-pim = {
     enable = true;
     kontact = true;
+    merkuro = true;
   };
   environment.systemPackages = [
     pkgs.kdePackages.akonadi
+    pkgs.kdePackages.akonadi-calendar
+    pkgs.kdePackages.akonadi-contacts
+    pkgs.kdePackages.akonadi-mime
     pkgs.kdePackages.korganizer
+    pkgs.kdePackages.kdepim-addons
+    pkgs.kdePackages.kdepim-runtime
   ];
+  # akonadi must discover agents from this directory
+  environment.pathsToLink = [ "/share/akonadi" ];
 }
