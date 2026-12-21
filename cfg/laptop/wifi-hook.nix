@@ -9,6 +9,11 @@ let
       #!${lib.getExe' nushell "nu"}
 
       def main [args: string] {
+        let DISABLED = "/home/lqr471814/wg-autoconnect-off" | path exists
+        if $DISABLED {
+          return
+        }
+
         let args = $args | from json
         let intf = $args.0
         let action = $args.1
