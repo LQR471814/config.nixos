@@ -3,7 +3,7 @@
     age = {
       generateKey = false;
       sshKeyPaths = [ ];
-      keyFile = "/var/lib/sops-nix/private-key";
+      keyFile = "/root/.config/sops/age/keys.txt";
     };
     gnupg.sshKeyPaths = [ ];
 
