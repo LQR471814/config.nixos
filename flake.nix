@@ -8,6 +8,10 @@
       url = "github:nix-community/nixos-cli";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     inputs@{
@@ -15,6 +19,7 @@
       unstable,
       nixos-cli,
       determinate,
+      sops-nix,
       ...
     }:
     let
@@ -67,9 +72,11 @@
         ./cfg/virt.nix
         ./cfg/wireshark.nix
         ./cfg/udev.nix
+        ./cfg/sops.nix
 
         nixos-cli.nixosModules.nixos-cli
         determinate.nixosModules.default
+        sops-nix.nixosModules.sops
       ]
       ++ (
         if IS_DESKTOP then
@@ -84,6 +91,7 @@
             ./cfg/laptop/system.nix
             ./cfg/laptop/hardware.nix
             ./cfg/laptop/network.nix
+            ./cfg/laptop/vpn.nix
             # ./cfg/laptop/fingerprint.nix
           ]
       );
