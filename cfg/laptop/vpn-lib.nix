@@ -37,6 +37,7 @@ pkgs.writeTextFile {
       let xray_uid = (^id -u xray | str trim)
       let xray_range = $"($xray_uid)-($xray_uid)"
 
+      ip ro del default via $default.ro dev $default.dev metric 10
       ip ro replace default via $default.ro dev $default.dev metric $default.metric table main
 
       ip rule del priority 1000 uidrange $xray_range lookup 100
