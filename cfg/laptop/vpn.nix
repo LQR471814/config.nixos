@@ -29,7 +29,7 @@
         User = "xray";
         Group = "xray";
         Type = "exec";
-        ExecStart = "${pkgs.lib.getExe' pkgs.xray "xray"} run -c ${config.sops.secrets.xray.path}";
+        ExecStart = "${pkgs.lib.getExe' pkgs.xray "xray"} run -c ${config.sops.secrets."xray.json".path}";
         Restart = "on-failure";
         RestartSec = "5s";
       };

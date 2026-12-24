@@ -15,7 +15,8 @@
         sopsFile = ../secrets/wg0.conf;
         format = "binary";
       };
-      xray = {
+      # xray also requires that xray configuration end with a ".json"
+      "xray.json" = {
         owner = config.systemd.services.xray.serviceConfig.User;
         mode = "0400";
         sopsFile = ../secrets/xray.json;

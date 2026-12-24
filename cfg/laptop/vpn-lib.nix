@@ -6,7 +6,6 @@ pkgs.writeTextFile {
   name = "vpn.nu";
   text = ''
     const XRAY_TYPE = "xray"
-    const XRAY_CONFIG = "${config.sops.secrets.xray.path}"
     const WIREGUARD_TYPE = "wireguard"
     const WIREGUARD_CONFIG = "${config.sops.secrets."wg0.conf".path}"
     const VPN_CONFIG: path = "/home/lqr471814/vpn-config.nuon"
@@ -22,7 +21,7 @@ pkgs.writeTextFile {
 
       let xray_uid = ^id -u xray
       let default = ip ro show default
-        | parse "default via {ro} dev {dev} {_} metric {metric}"
+        | parse -r 'default via (?<ro>[^\s]+) dev (?<dev>[^\s]+) .*metric (?<metric>[^\s]+)'
         | first
 
       $default | to nuon | save -f $DEFAULT_RO_PERSIST
