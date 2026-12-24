@@ -14,11 +14,6 @@ pkgs.writeTextFile {
     export def "xray up" [] {
       systemctl start xray
 
-      # add tun interface
-      ip tuntap add mode tun dev tun0
-      ip addr add 192.18.0.1/32 dev tun0
-      ip link set dev tun0 up
-
       let xray_uid = ^id -u xray
       let default = ip ro show default
         | parse -r 'default via (?<ro>[^\s]+) dev (?<dev>[^\s]+) .*metric (?<metric>[^\s]+)'
@@ -44,12 +39,10 @@ pkgs.writeTextFile {
 
       ip ro replace default via $default.ro dev $default.dev metric $default.metric table main
 
-      ip link del dev tun0
-
       ip rule del priority 1000 uidrange $xray_range lookup 100
       ip route del default via $default.ro dev $default.dev table 100
 
-      systemctl stop xray
+      systemctl stop xray xray-tun
     }
 
     export def "wireguard up" [] {

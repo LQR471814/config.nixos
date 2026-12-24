@@ -1,4 +1,7 @@
 { config, pkgs, ... }@inputs:
+let
+  ip = pkgs.lib.getExe' pkgs.iproute2 "ip";
+in
 {
   users = {
     users = {
@@ -21,6 +24,9 @@
     xray = {
       description = "Xray VPN.";
       wantedBy = [ ];
+      requires = [ "xray-tun.service" ];
+      after = [ "xray-tun.service" ];
+      wants = [ "tun2socks-xray.service" ];
       restartIfChanged = false;
 
       unitConfig.StartLimitIntervalSec = 0;
@@ -32,6 +38,22 @@
         ExecStart = "${pkgs.lib.getExe' pkgs.xray "xray"} run -c ${config.sops.secrets."xray.json".path}";
         Restart = "on-failure";
         RestartSec = "5s";
+      };
+    };
+
+    # Keep tun0 and its routes intact across Xray restarts.
+    xray-tun = {
+      description = "TUN interface for Xray.";
+
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = [
+          "${ip} tuntap add dev tun0 mode tun user tun2socks"
+          "${ip} addr add 192.18.0.1/32 dev tun0"
+          "${ip} link set dev tun0 up"
+        ];
+        ExecStop = "${ip} tuntap del dev tun0 mode tun";
       };
     };
 
