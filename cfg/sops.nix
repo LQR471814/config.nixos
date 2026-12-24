@@ -8,9 +8,11 @@
     gnupg.sshKeyPaths = [ ];
 
     secrets = {
-      wireguard = {
+      # wg-quick requires that the wireguard configuration end with a ".conf"
+      # and be a valid interface name
+      "wg0.conf" = {
         mode = "0400";
-        sopsFile = ../secrets/wireguard.conf;
+        sopsFile = ../secrets/wg0.conf;
         format = "binary";
       };
       xray = {

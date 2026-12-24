@@ -4,8 +4,8 @@
 }:
 {
   users.users = {
-    tun2socks = {
-      isNormalUser = true;
+    xray = {
+      isSystemUser = true;
     };
     lqr471814 = {
       isNormalUser = true;

@@ -1,0 +1,63 @@
+{ config, pkgs, ... }@inputs:
+{
+  users = {
+    users = {
+      tun2socks = {
+        isSystemUser = true;
+        group = "tun2socks";
+      };
+      xray = {
+        isSystemUser = true;
+        group = "xray";
+      };
+    };
+    groups = {
+      tun2socks = { };
+      xray = { };
+    };
+  };
+
+  systemd.services = {
+    xray = {
+      description = "Xray VPN.";
+      wantedBy = [ ];
+      restartIfChanged = false;
+
+      unitConfig.StartLimitIntervalSec = 0;
+
+      serviceConfig = {
+        User = "xray";
+        Group = "xray";
+        Type = "exec";
+        ExecStart = "${pkgs.lib.getExe' pkgs.xray "xray"} run -c ${config.sops.secrets.xray.path}";
+        Restart = "on-failure";
+        RestartSec = "5s";
+      };
+    };
+
+    tun2socks-xray = {
+      description = "Redirects all traffic from a TUN interface to xray.";
+
+      after = [ "xray.service" ];
+      bindsTo = [ "xray.service" ];
+
+      unitConfig.RefuseManualStart = true;
+
+      serviceConfig = {
+        User = "tun2socks";
+        Group = "tun2socks";
+        Type = "exec";
+        ExecStart = "${pkgs.lib.getExe' pkgs.tun2socks "tun2socks"} --device tun0 --proxy socks5://127.0.0.1:10808";
+      };
+    };
+  };
+
+  networking.networkmanager.dispatcherScripts = [
+    {
+      type = "basic";
+      source = "${import ./vpn-hook.nix inputs}/bin/vpn-hook";
+    }
+  ];
+
+  environment.etc."nushell/vpn.nu".source = import ./vpn-lib.nix inputs;
+}

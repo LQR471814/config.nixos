@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+input: {
   services.resolved = {
     enable = true;
     settings = {
@@ -13,12 +13,6 @@
 
   networking = {
     networkmanager.enable = true;
-    networkmanager.dispatcherScripts = [
-      {
-        type = "basic";
-        source = "${import ./wifi-hook.nix pkgs}/bin/wifi-hook";
-      }
-    ];
     firewall.allowedTCPPorts = [ 53317 ];
     firewall.allowedUDPPorts = [ 53317 ];
     nftables.enable = true;
