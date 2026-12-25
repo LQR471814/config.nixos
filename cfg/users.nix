@@ -4,9 +4,6 @@
 }:
 {
   users.users = {
-    xray = {
-      isSystemUser = true;
-    };
     lqr471814 = {
       isNormalUser = true;
       extraGroups = [
