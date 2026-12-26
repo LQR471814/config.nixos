@@ -72,7 +72,6 @@
         ./cfg/virt.nix
         ./cfg/wireshark.nix
         ./cfg/udev.nix
-        ./cfg/sops.nix
 
         nixos-cli.nixosModules.nixos-cli
         determinate.nixosModules.default
@@ -91,6 +90,7 @@
             ./cfg/laptop/hardware.nix
             ./cfg/laptop/network.nix
             ./cfg/laptop/vpn.nix
+            ./cfg/sops.nix
             # ./cfg/laptop/fingerprint.nix
           ]
       );
