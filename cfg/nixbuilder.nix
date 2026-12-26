@@ -35,7 +35,8 @@ _: {
     useDefaultShell = true;
 
     openssh.authorizedKeys.keys = [
-      (builtins.readFile ../desktop_ed25519.pub)
+      (builtins.readFile ../id_desktop_from_homesrv.pub)
+      (builtins.readFile ../id_desktop_from_laptop.pub)
     ];
   };
 
