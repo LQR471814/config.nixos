@@ -37,6 +37,8 @@ in
       hash = "sha256-lUiDdmcu/CYe8hEWoUX+bM1cDy/590TvRgfLO6Ry6Vk=";
     };
 
+    patches = [ ./patches/sandbar-refresh-seat-on-output-add.patch ];
+
     strictDeps = true;
 
     nativeBuildInputs = with self; [ pkg-config ];

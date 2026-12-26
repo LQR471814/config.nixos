@@ -1,0 +1,39 @@
+Subject: sandbar: refresh seat focus after binding a new output
+
+Applies to kolunmi/sandbar at 51887cee0a2cea8cf0aba2d81442b75403485e1c.
+
+--- a/sandbar.c
++++ b/sandbar.c
+@@ -827,7 +827,11 @@
+ 	Seat *seat = (Seat *)data;
+ 
+ 	Bar *bar;
++	if (seat->bar) {
++		seat->bar->sel = false;
++		seat->bar->redraw = true;
++	}
+ 	wl_list_for_each(bar, &bar_list, link) {
+ 		if (bar->wl_output == wl_output) {
+ 			seat->bar = bar;
+ 			seat->bar->sel = true;
+@@ -971,9 +975,18 @@
+ 		bar->registry_name = name;
+ 		bar->wl_output = wl_registry_bind(registry, name, &wl_output_interface, 4);
+ 		wl_output_add_listener(bar->wl_output, &output_listener, bar);
+-		if (run_display)
++		wl_list_insert(&bar_list, &bar->link);
++		if (run_display) {
++			Seat *seat;
+ 			setup_bar(bar);
+-		wl_list_insert(&bar_list, &bar->link);
++			/* River can focus an output before we bind its wl_output.
++			 * Rebind after the output bind to replay focus and title.
++			 * Keep the current bar until the new focus event arrives. */
++			wl_list_for_each(seat, &seat_list, link) {
++				zriver_seat_status_v1_destroy(seat->river_seat_status);
++				setup_seat(seat);
++			}
++		}
+ 	} else if (!strcmp(interface, wl_seat_interface.name)) {
+ 		Seat *seat = calloc(1, sizeof(Seat));
+ 		if (!seat)
