@@ -36,7 +36,6 @@ _: {
 
     openssh.authorizedKeys.keys = [
       (builtins.readFile ../id_desktop_from_homesrv.pub)
-      (builtins.readFile ../id_desktop_from_laptop.pub)
     ];
   };
 
