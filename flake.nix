@@ -81,10 +81,9 @@
       ++ (
         if IS_DESKTOP then
           [
-            ./cfg/desktop/system.nix.nix
+            ./cfg/desktop/system.nix
             ./cfg/desktop/hardware.nix
             ./cfg/desktop/network.nix
-            ./cfg/desktop/live.nix
           ]
         else
           [

@@ -35,7 +35,7 @@ _: {
     useDefaultShell = true;
 
     openssh.authorizedKeys.keys = [
-      (builtins.readFile ../nix-builder.pub)
+      (builtins.readFile ../desktop_ed25519.pub)
     ];
   };
 
