@@ -52,6 +52,24 @@ in
         enabled = true;
         ports = 8080;
       };
+      SystemLoad = {
+        class = "Load";
+        enabled = true;
+        threshold = "0.8";
+      };
+      NvidiaGPU = {
+        class = "ExternalCommand";
+        enabled = true;
+        command = "${pkgs.writeShellScript "gpu-busy" ''
+          usage=$(/run/current-system/sw/bin/nvidia-smi \
+            --query-gpu=utilization.gpu --format=csv,noheader,nounits) || exit 1
+
+          printf '%s\n' "$usage" | ${pkgs.gawk}/bin/awk '
+            $1 ~ /^[0-9]+$/ && $1 > 10 { busy = 1 }
+            END { exit !busy }
+          '
+        ''}";
+      };
       Live = {
         class = "ExternalCommand";
         enabled = true;
