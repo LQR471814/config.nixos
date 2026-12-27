@@ -47,6 +47,11 @@ in
         enabled = true;
         ports = 22;
       };
+      LlamaCpp = {
+        class = "ActiveConnection";
+        enabled = true;
+        ports = 8080;
+      };
       Live = {
         class = "ExternalCommand";
         enabled = true;
