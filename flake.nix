@@ -24,10 +24,14 @@
     }:
     let
       IS_DESKTOP = builtins.pathExists ./DESKTOP;
-
-      hostname = if IS_DESKTOP then "lqr471814-desktop" else "lqr471814-laptop";
+      host = if IS_DESKTOP then "desktop" else "laptop";
+      hostname = "lqr471814-${host}";
       system = "x86_64-linux";
       unstablePkgs = unstable.legacyPackages.${system};
+
+      modulesIn = dir: builtins.filter
+        (path: nixpkgs.lib.hasSuffix ".nix" (toString path))
+        (nixpkgs.lib.filesystem.listFilesRecursive dir);
 
       modules = [
         (_: {
@@ -51,49 +55,12 @@
           system.stateVersion = "25.05"; # Did you read the comment?
         })
 
-        ./cfg/nixbuilder.nix
-
-        ./cfg/system.nix
-        ./cfg/users.nix
-        ./cfg/hardware.nix
-        ./cfg/audio.nix
-        ./cfg/bluetooth.nix
-        ./cfg/boot.nix
-        ./cfg/desktop.nix
-        ./cfg/disks.nix
-        ./cfg/fonts.nix
-        ./cfg/hardening.nix
-        ./cfg/input.nix
-        ./cfg/login.nix
-        ./cfg/nix.nix
-        ./cfg/packages.nix
-        ./cfg/printing.nix
-        ./cfg/services.nix
-        ./cfg/virt.nix
-        ./cfg/wireshark.nix
-        ./cfg/udev.nix
-
         nixos-cli.nixosModules.nixos-cli
         determinate.nixosModules.default
         sops-nix.nixosModules.sops
       ]
-      ++ (
-        if IS_DESKTOP then
-          [
-            ./cfg/desktop/system.nix
-            ./cfg/desktop/hardware.nix
-            ./cfg/desktop/network.nix
-          ]
-        else
-          [
-            ./cfg/laptop/system.nix
-            ./cfg/laptop/hardware.nix
-            ./cfg/laptop/network.nix
-            ./cfg/laptop/vpn.nix
-            ./cfg/sops.nix
-            ./cfg/laptop/fingerprint.nix
-          ]
-      );
+      ++ modulesIn ./cfg/modules/shared
+      ++ modulesIn (./cfg/modules + "/${host}");
     in
     {
       nixosConfigurations.${hostname} = nixpkgs.lib.nixosSystem {

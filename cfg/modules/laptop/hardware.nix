@@ -50,42 +50,26 @@ let
   };
 in
 {
-  # language
-  i18n.defaultLocale = "en_GB.UTF-8";
-
-  swapDevices = [
-    {
-      device = "/var/lib/swapfile";
-      size = 32 * 1024; # MB
-    }
-  ];
-
-  services.journald.settings = {
-    Journal = {
-      MaxRetentionSec = "30day";
-      SystemMaxUse = "1G";
-      SystemMaxFileSize = "100M";
+  # power management
+  services.tlp = {
+    enable = true;
+    settings = {
+      TLP_ENABLE = 1;
+      CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+      CPU_SCALING_GOVERNOR_ON_AC = "performance";
+      START_CHARGE_THRESH_BAT0 = 0;
+      STOP_CHARGE_THRESH_BAT0 = 50;
     };
   };
 
-  security.pki.certificateFiles = [
-    ./root-ca.crt
+  # virt
+  boot.kernelModules = [
+    "kvm"
+    "kvm_intel"
+    "ch343"
   ];
-
-  # see https://emudhra.we-have-a-problem.com/
-  security.pki.caCertificateBlacklist = [
-    # CVE-2026-111943
-    "Comodo AAA Services root"
-  ];
-
-  services.ananicy = {
-    enable = true;
-    package = pkgs.ananicy-cpp;
-    rulesProvider = pkgs.ananicy-rules-cachyos;
-  };
 
   boot.extraModulePackages = [ ch343 ];
-  boot.kernelModules = [ "ch343" ];
   # stop generic driver grabbing the device
   boot.blacklistedKernelModules = [ "cdc_acm" ];
 }

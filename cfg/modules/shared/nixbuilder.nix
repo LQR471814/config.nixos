@@ -11,7 +11,7 @@ _: {
     #   - LoginGraceTime 30 (not 0): tolerate laptop sleep/wake.
     #   - ClientAliveCountMax 3 (not 0): avoid dropping idle interactive sessions.
     settings = {
-      # Pre-auth SSH banner. /etc/issue.net is provided by cfg/hardening.nix.
+      # Pre-auth SSH banner. /etc/issue.net is provided by hardening.nix.
       Banner = "/etc/issue.net";
       PermitRootLogin = "no";
       PasswordAuthentication = false;
@@ -35,7 +35,7 @@ _: {
     useDefaultShell = true;
 
     openssh.authorizedKeys.keys = [
-      (builtins.readFile ../id_desktop_from_homesrv.pub)
+      (builtins.readFile ../../../id_desktop_from_homesrv.pub)
     ];
   };
 

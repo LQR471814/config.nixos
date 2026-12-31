@@ -1,6 +1,13 @@
-_: {
+{ config, options, ... }:
+{
   nixpkgs.config.allowUnfree = true;
-  programs.nixos-cli.enable = true;
+  programs.nixos-cli = {
+    enable = true;
+    # Use the same Nix as the daemon so the CLI can read FlakeHub's signing keys.
+    package = options.programs.nixos-cli.package.default.override {
+      nix = config.nix.package;
+    };
+  };
   programs.nix-ld.enable = true;
 
   # nix

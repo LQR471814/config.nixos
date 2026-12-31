@@ -77,9 +77,9 @@ in
   networking.networkmanager.dispatcherScripts = [
     {
       type = "basic";
-      source = "${import ./vpn-hook.nix inputs}/bin/vpn-hook";
+      source = "${import ../../support/vpn/vpn-hook.nix inputs}/bin/vpn-hook";
     }
   ];
 
-  environment.etc."nushell/vpn.nu".source = import ./vpn-lib.nix inputs;
+  environment.etc."nushell/vpn.nu".source = import ../../support/vpn/vpn-lib.nix inputs;
 }

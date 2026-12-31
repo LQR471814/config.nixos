@@ -12,14 +12,14 @@
       # and be a valid interface name
       "wg0.conf" = {
         mode = "0400";
-        sopsFile = ../secrets/wg0.conf;
+        sopsFile = ../../../secrets/wg0.conf;
         format = "binary";
       };
       # xray also requires that xray configuration end with a ".json"
       "xray.json" = {
         owner = config.systemd.services.xray.serviceConfig.User;
         mode = "0400";
-        sopsFile = ../secrets/xray.json;
+        sopsFile = ../../../secrets/xray.json;
         format = "binary";
       };
     };

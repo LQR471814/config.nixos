@@ -22,7 +22,7 @@
       ]; # enable sudo for user
       shell = unstablePkgs.nushell;
       openssh.authorizedKeys.keys = [
-        (builtins.readFile ../id_desktop_from_laptop.pub)
+        (builtins.readFile ../../../id_desktop_from_laptop.pub)
       ];
     };
   };

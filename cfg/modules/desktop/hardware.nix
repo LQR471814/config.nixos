@@ -14,7 +14,7 @@
     powerManagement.enable = true;
     modesetting.enable = true;
     open = true;
-    nvidiaSettings = true;
+    nvidiaSettings = false;
     package = config.boot.kernelPackages.nvidiaPackages.beta;
   };
   boot.extraModprobeConfig = ''

@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  unstablePkgs,
+  ...
+}:
 let
   inherit (pkgs)
     busybox
@@ -9,6 +14,33 @@ in
   # Fingerprint reader and KeePassXC Quick Unlock
   services.fprintd.enable = true;
   security.polkit.enable = true;
+
+  programs.hyprlock = {
+    enable = true;
+    package = unstablePkgs.hyprlock;
+  };
+
+  environment.etc."xdg/hypr/hyprlock.conf".text = ''
+    general {
+      ignore_empty_input = true
+    }
+
+    auth {
+      pam:enabled = true
+      pam:module = hyprlock
+      fingerprint:enabled = true
+      fingerprint:ready_message = Scan fingerprint or enter password
+    }
+
+    background {
+      color = rgb(171717)
+    }
+
+    input-field {
+      placeholder_text = Scan fingerprint or enter password
+      fail_text = $PAMFAIL$FPRINTFAIL
+    }
+  '';
 
   # polkitd needs KeePassXC's action in the system profile
   environment.systemPackages = [ pkgs.keepassxc ];
@@ -30,16 +62,8 @@ in
     sudo.fprintAuth = true;
     greetd.fprintAuth = true;
     polkit-1.fprintAuth = true;
-    swaylock = {
-      fprintAuth = true;
-      rules.auth = {
-        fprintd = {
-          order = 100;
-          settings.control = "sufficient";
-        };
-        unix.order = 110;
-      };
-    };
+    # Hyprlock talks to fprintd directly, in parallel with password PAM.
+    hyprlock.fprintAuth = false;
   };
 
   services.udev.extraRules = ''

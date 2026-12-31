@@ -3,7 +3,6 @@ let
   inherit (pkgs)
     at-spi2-core
     dbus
-    swaylock
     xdg-desktop-portal-gtk
     librsvg
     ;
@@ -30,11 +29,14 @@ in
 
   services.seatd.enable = true;
   services.upower.enable = true;
+  services.geoclue2.enable = true;
+  services.automatic-timezoned.enable = true;
+  virtualisation.spiceUSBRedirection.enable = true;
+  programs.virt-manager.enable = true;
 
   programs.river-classic = {
     enable = true;
     xwayland.enable = true;
-    extraPackages = [ swaylock ];
   };
 
   xdg.portal = {
@@ -58,7 +60,8 @@ in
 
   programs.dconf.enable = true;
   programs.gdk-pixbuf.modulePackages = [ librsvg ];
-  security.pam.services.swaylock = { };
+  # The upstream Wayland session module declares swaylock PAM even without the package.
+  environment.etc."pam.d/swaylock".enable = false;
   security.pam.services.greetd.enableGnomeKeyring = true;
   services.gnome.gnome-keyring.enable = true;
   programs.seahorse.enable = true;
