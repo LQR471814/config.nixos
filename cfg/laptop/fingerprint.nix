@@ -6,12 +6,30 @@ let
     ;
 in
 {
-  # Fingerprint reader
+  # Fingerprint reader and KeePassXC Quick Unlock
   services.fprintd.enable = true;
+  security.polkit.enable = true;
+
+  # polkitd needs KeePassXC's action in the system profile
+  environment.systemPackages = [ pkgs.keepassxc ];
+
+  # Use a GTK agent: hyprpolkitagent fails to negotiate River's xdg-shell version.
+  systemd.user.services.polkit-mate-agent = {
+    description = "MATE PolicyKit authentication agent";
+    partOf = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
+    environment.GDK_BACKEND = "wayland";
+    serviceConfig = {
+      ExecStart = "${pkgs.mate-polkit}/libexec/polkit-mate-authentication-agent-1";
+      Restart = "on-failure";
+    };
+  };
+
   security.pam.services = {
     login.fprintAuth = true;
     sudo.fprintAuth = true;
     greetd.fprintAuth = true;
+    polkit-1.fprintAuth = true;
     swaylock = {
       fprintAuth = true;
       rules.auth = {

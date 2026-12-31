@@ -91,7 +91,7 @@
             ./cfg/laptop/network.nix
             ./cfg/laptop/vpn.nix
             ./cfg/sops.nix
-            # ./cfg/laptop/fingerprint.nix
+            ./cfg/laptop/fingerprint.nix
           ]
       );
     in
