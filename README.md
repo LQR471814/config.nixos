@@ -25,13 +25,20 @@ chmod 0755 /srv/shared
 
 # Notes
 
-The flake recursively imports `cfg/modules/shared/` and one host directory:
-`cfg/modules/desktop/` when the local `DESKTOP` marker exists, or
-`cfg/modules/laptop/` otherwise. Keep graphical applications and session
-services in the laptop modules. Put reusable Nix helpers and assets in
-`cfg/support/`, outside auto-discovery. Keep `hardware-configuration.nix`
-at the flake root for each machine.
+The flake will recursively import modules from `cfg/modules/shared`.
+
+`cfg/modules/desktop` modules will be imported when `DESKTOP` is
+true, otherwise `cfg/modules/laptop` will be.
+
+Currently, the `desktop` doesn't have a graphical shell so, so no
+GUI packages should show up in `cfg/modules/desktop` or
+`cfg/modules/shared`.
+
+Overrides, helpers, and assets go in `cfg/support/`, outside
+auto-discovery. Keep `hardware-configuration.nix` at the flake
+root for each machine.
 
 If you have a GUI application you want to run with `sudo`, simply
-add it to `cfg/support/overlays.nix` and call the `fixSudoGui` utility.
+add it to `cfg/support/overlays.nix` and call the `fixSudoGui`
+utility.
 
