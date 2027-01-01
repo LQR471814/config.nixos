@@ -82,6 +82,18 @@ in
       ];
     };
 
+    nix.settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+    };
+    nix.gc = {
+      automatic = true;
+      dates = "monthly";
+      options = "--delete-older-than 30d";
+    };
+
     microvm = {
       hypervisor = "qemu";
       vcpu = 4;
@@ -101,12 +113,31 @@ in
         }
       ];
 
+      writableStoreOverlay = "/nix/.rw-store";
       shares = [
         {
           proto = "virtiofs";
           tag = "ro-store";
           source = "/nix/store";
           mountPoint = "/nix/.ro-store";
+        }
+        {
+          proto = "virtiofs";
+          tag = "rw-store";
+          source = "/var/lib/microvms/.rw-store";
+          mountPoint = "/nix/.rw-store";
+        }
+        {
+          proto = "virtiofs";
+          tag = "nix-var";
+          source = "/var/lib/microvms/.nix-var";
+          mountPoint = "/nix/var/nix";
+        }
+        {
+          proto = "virtiofs";
+          tag = "nix-cache";
+          source = "/var/lib/microvms/.nix-cache";
+          mountPoint = "/root/.cache/nix";
         }
         {
           proto = "virtiofs";
@@ -117,15 +148,27 @@ in
       ];
     };
 
+    fileSystems."/nix/var/nix".neededForBoot = true;
+
     environment.systemPackages = [
       pkgs.pi-coding-agent
       pkgs.nodejs
+      pkgs.vim
+      pkgs.git
+      pkgs.curl
+      pkgs.busybox
     ];
 
     environment.sessionVariables = {
       PI_CODING_AGENT_DIR = "/home/.pi";
     };
   };
+
+  environment.systemPackages = [
+    (pkgs.stdenv.mkDerivation {
+      name = "vpi";
+    })
+  ];
 
   # INFO: serial console for debugging
   # microvm.vms.${microvm-id}.config = {
