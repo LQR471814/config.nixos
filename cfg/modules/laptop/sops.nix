@@ -1,4 +1,5 @@
-{ config, ... }: {
+{ inputs, config, ... }: {
+  imports = [ inputs.sops-nix.nixosModules.sops ];
   sops = {
     age = {
       generateKey = false;
@@ -20,6 +21,12 @@
         owner = config.systemd.services.xray.serviceConfig.User;
         mode = "0400";
         sopsFile = ../../../secrets/xray.json;
+        format = "binary";
+      };
+      id_microvm_pi = {
+        owner = "microvm";
+        mode = "0400";
+        sopsFile = ../../../secrets/id_microvm_pi;
         format = "binary";
       };
     };

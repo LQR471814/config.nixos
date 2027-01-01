@@ -12,6 +12,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     inputs@{
@@ -20,6 +24,7 @@
       nixos-cli,
       determinate,
       sops-nix,
+      microvm,
       ...
     }:
     let
@@ -29,12 +34,14 @@
       system = "x86_64-linux";
       unstablePkgs = unstable.legacyPackages.${system};
 
-      modulesIn = dir: builtins.filter
-        (path: nixpkgs.lib.hasSuffix ".nix" (toString path))
-        (nixpkgs.lib.filesystem.listFilesRecursive dir);
+      modulesIn =
+        dir:
+        builtins.filter (path: nixpkgs.lib.hasSuffix ".nix" (toString path)) (
+          nixpkgs.lib.filesystem.listFilesRecursive dir
+        );
 
       modules = [
-        (_: {
+        {
           # This option defines the first version of NixOS you have installed on this particular machine,
           # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
           #
@@ -53,17 +60,14 @@
           #
           # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
           system.stateVersion = "25.05"; # Did you read the comment?
-        })
+        }
 
         nixos-cli.nixosModules.nixos-cli
         determinate.nixosModules.default
-        sops-nix.nixosModules.sops
       ]
       ++ modulesIn ./cfg/modules/shared
       ++ modulesIn (./cfg/modules + "/${host}");
-    in
-    {
-      nixosConfigurations.${hostname} = nixpkgs.lib.nixosSystem {
+      cfg = nixpkgs.lib.nixosSystem {
         inherit system modules;
         specialArgs = {
           inherit
@@ -74,5 +78,8 @@
             ;
         };
       };
+    in
+    {
+      nixosConfigurations.${hostname} = cfg;
     };
 }
