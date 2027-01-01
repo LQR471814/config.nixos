@@ -1,9 +1,8 @@
 config:
-	sudo cp -r * /etc/nixos
 	if [ -f /etc/nixos/DESKTOP ]; then \
-		sudo nixos apply -y "/etc/nixos#lqr471814-desktop"; \
+		sudo nixos apply -y ".#lqr471814-desktop"; \
 	else \
-		sudo nixos apply -y "/etc/nixos#lqr471814-laptop"; \
+		sudo nixos apply -y ".#lqr471814-laptop"; \
 	fi
 	# nixos switch restarts pipewire, which requires this to be restarted as well
 	systemctl --user restart wayland-pipewire-idle-inhibit.service

@@ -23,10 +23,10 @@
         sopsFile = ../../../secrets/xray.json;
         format = "binary";
       };
-      id_microvm_pi = {
+      hostkey_microvm_pi = {
         owner = "microvm";
         mode = "0400";
-        sopsFile = ../../../secrets/id_microvm_pi;
+        sopsFile = ../../../secrets/hostkey_microvm_pi;
         format = "binary";
       };
     };
