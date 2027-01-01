@@ -5,19 +5,20 @@
   ...
 }:
 let
-  pi-microvm-id = "pi-agent-microvm";
-  pi-bridge-name = "virbr-pi";
+  microvm-id = "pi-agent-microvm";
+  bridge = "virbr-pi";
+  vm-addr = "192.168.100.100";
 in
 {
   imports = [ inputs.microvm.nixosModules.host ];
 
   microvm.stateDir = "/var/lib/microvms";
   microvm.autostart = [
-    pi-microvm-id
+    microvm-id
   ];
 
-  networking.interfaces.${pi-bridge-name} = {
-    name = pi-bridge-name;
+  networking.interfaces.${bridge} = {
+    name = bridge;
     virtual = true;
     useDHCP = false;
     ipv4.addresses = [
@@ -30,20 +31,30 @@ in
       }
     ];
   };
-  networking.bridges.${pi-bridge-name} = {
+  networking.bridges.${bridge} = {
     interfaces = [ ];
   };
-  virtualisation.libvirtd.allowedBridges = [ pi-bridge-name ];
+  virtualisation.libvirtd.allowedBridges = [ bridge ];
 
   programs.ssh.knownHosts.pi-microvm = {
-    extraHostNames = [ "192.168.100.100" ];
-    publicKeyFile = ../../../id_microvm_pi.pub;
+    extraHostNames = [ vm-addr ];
+    publicKeyFile = ../../../../hostkey_microvm_pi.pub;
   };
 
-  microvm.vms.${pi-microvm-id} = {
+  microvm.vms.${microvm-id} = {
     config = {
       boot.kernelParams = [ "console=ttyS0" ];
-      users.users.root.password = "toor";
+
+      microvm.credentialFiles = {
+        host-key = config.sops.secrets.hostkey_microvm_pi.path;
+      };
+
+      users.users.root = {
+        password = "root";
+        openssh.authorizedKeys.keyFiles = [
+          ../../../../id_microvm_pi.pub
+        ];
+      };
 
       services.openssh = {
         enable = true;
@@ -108,11 +119,9 @@ in
             id = "vm-br0";
             type = "bridge";
             mac = "02:00:00:00:00:02";
-            bridge = pi-bridge-name;
+            bridge = bridge;
           }
         ];
-
-        credentialFiles.host-key = config.sops.secrets.id_microvm_pi.path;
 
         shares = [
           {
@@ -124,7 +133,7 @@ in
           {
             proto = "virtiofs";
             tag = "home";
-            source = "/var/lib/microvms/${pi-microvm-id}";
+            source = "/var/lib/microvms/${microvm-id}";
             mountPoint = "/home";
           }
         ];
@@ -132,7 +141,7 @@ in
     };
   };
 
-  systemd.services."microvm@${pi-microvm-id}".serviceConfig = {
+  systemd.services."microvm@${microvm-id}".serviceConfig = {
     RuntimeDirectory = "pi-agent-microvm-console";
     RuntimeDirectoryMode = "0700";
   };
