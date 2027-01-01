@@ -28,8 +28,6 @@
       ...
     }:
     let
-      hostname = builtins.readFile /etc/hostname;
-      IS_DESKTOP = hostname == "lqr471814-desktop";
       system = "x86_64-linux";
       unstablePkgs = unstable.legacyPackages.${system};
 
@@ -66,7 +64,7 @@
       ++ modulesIn ./cfg/modules/shared;
 
       nixos-config =
-        modules:
+        IS_DESKTOP: modules:
         nixpkgs.lib.nixosSystem {
           inherit system modules;
           specialArgs = {
@@ -80,10 +78,10 @@
         };
     in
     {
-      nixosConfigurations.lqr471814-laptop = nixos-config (
+      nixosConfigurations.lqr471814-laptop = nixos-config false (
         shared-modules ++ modulesIn ./cfg/modules/laptop
       );
-      nixosConfigurations.lqr471814-desktop = nixos-config (
+      nixosConfigurations.lqr471814-desktop = nixos-config true (
         shared-modules ++ modulesIn ./cfg/modules/desktop
       );
     };
