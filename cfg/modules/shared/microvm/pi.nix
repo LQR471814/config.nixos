@@ -24,7 +24,7 @@ in
     useDHCP = false;
     ipv4.addresses = [
       {
-        address = vm-addr;
+        address = "192.168.100.1";
         prefixLength = 24;
       }
     ];
@@ -76,7 +76,7 @@ in
     networking.interfaces.vm-br0 = {
       ipv4.addresses = [
         {
-          address = "192.168.100.100";
+          address = vm-addr;
           prefixLength = 24;
         }
       ];
