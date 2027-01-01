@@ -1,4 +1,4 @@
-_: {
+{
   # Kernel sysctl hardening.
   #
   # Values sourced from Lynis default profile (KRNL-6000), i.e.

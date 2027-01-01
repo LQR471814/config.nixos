@@ -1,4 +1,4 @@
-_: {
+{
   services.suwayomi-server = {
     enable = true;
     settings.server.port = 7754;

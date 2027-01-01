@@ -1,4 +1,4 @@
-_: {
+{
   services.searx = {
     enable = false;
     settings = {

@@ -1,4 +1,4 @@
-_: {
+{
   # audio
   security.rtkit.enable = true;
   services.pipewire = {

@@ -1,1 +1,1 @@
-_: { users.groups.wireshark = { }; }
+{ users.groups.wireshark = { }; }
