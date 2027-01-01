@@ -86,13 +86,6 @@ in
       hypervisor = "qemu";
       vcpu = 4;
       mem = 4096;
-      qemu = {
-        serialConsole = false; # Disable the default stdio backend.
-        extraArgs = [
-          "-serial"
-          "unix:/run/pi-agent-microvm-console/serial.sock,server=on,wait=off"
-        ];
-      };
 
       interfaces = [
         {
@@ -132,12 +125,21 @@ in
     environment.sessionVariables = {
       PI_CODING_AGENT_DIR = "/home/.pi";
     };
-
-    boot.kernelParams = [ "console=ttyS0" ];
   };
 
-  systemd.services."microvm@${microvm-id}".serviceConfig = {
-    RuntimeDirectory = "pi-agent-microvm-console";
-    RuntimeDirectoryMode = "0700";
-  };
+  # INFO: serial console for debugging
+  # microvm.vms.${microvm-id}.config = {
+  #   boot.kernelParams = [ "console=ttyS0" ];
+  #   microvm.qemu = {
+  #     serialConsole = false; # Disable the default stdio backend.
+  #     extraArgs = [
+  #       "-serial"
+  #       "unix:/run/pi-agent-microvm-console/serial.sock,server=on,wait=off"
+  #     ];
+  #   };
+  # };
+  # systemd.services."microvm@${microvm-id}".serviceConfig = {
+  #   RuntimeDirectory = "pi-agent-microvm-console";
+  #   RuntimeDirectoryMode = "0700";
+  # };
 }
