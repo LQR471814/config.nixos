@@ -33,19 +33,22 @@ in
 
   # configure ssh
   programs.ssh.knownHosts.pi-microvm = {
-    extraHostNames = [ vm-addr ];
+    hostNames = [
+      "microvm_pi"
+      vm-addr
+    ];
     publicKeyFile = ../../../../hostkey_microvm_pi.pub;
   };
 
   microvm.vms.${microvm-id}.config = {
-    microvm.credentialFiles = {
-      host-key = config.sops.secrets.hostkey_microvm_pi.path;
-    };
     users.users.root = {
       password = "root";
       openssh.authorizedKeys.keyFiles = [
         ../../../../id_microvm_pi.pub
       ];
+    };
+    microvm.credentialFiles = {
+      host-key = config.sops.secrets.hostkey_microvm_pi.path;
     };
     services.openssh = {
       enable = true;
