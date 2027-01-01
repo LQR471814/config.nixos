@@ -27,8 +27,8 @@ chmod 0755 /srv/shared
 
 The flake will recursively import modules from `cfg/modules/shared`.
 
-`cfg/modules/desktop` modules will be imported when `DESKTOP` is
-true, otherwise `cfg/modules/laptop` will be.
+`cfg/modules/desktop` modules will be imported when `IS_DESKTOP`
+is true, otherwise `cfg/modules/laptop` will be.
 
 Currently, the `desktop` doesn't have a graphical shell so, so no
 GUI packages should show up in `cfg/modules/desktop` or
