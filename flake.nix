@@ -28,9 +28,8 @@
       ...
     }:
     let
-      IS_DESKTOP = builtins.pathExists ./DESKTOP;
-      host = if IS_DESKTOP then "desktop" else "laptop";
-      hostname = "lqr471814-${host}";
+      hostname = builtins.readFile /etc/hostname;
+      IS_DESKTOP = hostname == "lqr471814-desktop";
       system = "x86_64-linux";
       unstablePkgs = unstable.legacyPackages.${system};
 
@@ -40,7 +39,7 @@
           nixpkgs.lib.filesystem.listFilesRecursive dir
         );
 
-      modules = [
+      shared-modules = [
         {
           # This option defines the first version of NixOS you have installed on this particular machine,
           # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
@@ -61,25 +60,31 @@
           # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
           system.stateVersion = "25.05"; # Did you read the comment?
         }
-
         nixos-cli.nixosModules.nixos-cli
         determinate.nixosModules.default
       ]
-      ++ modulesIn ./cfg/modules/shared
-      ++ modulesIn (./cfg/modules + "/${host}");
-      cfg = nixpkgs.lib.nixosSystem {
-        inherit system modules;
-        specialArgs = {
-          inherit
-            inputs
-            system
-            unstablePkgs
-            IS_DESKTOP
-            ;
+      ++ modulesIn ./cfg/modules/shared;
+
+      nixos-config =
+        modules:
+        nixpkgs.lib.nixosSystem {
+          inherit system modules;
+          specialArgs = {
+            inherit
+              inputs
+              system
+              unstablePkgs
+              IS_DESKTOP
+              ;
+          };
         };
-      };
     in
     {
-      nixosConfigurations.${hostname} = cfg;
+      nixosConfigurations.lqr471814-laptop = nixos-config (
+        shared-modules ++ modulesIn ./cfg/modules/laptop
+      );
+      nixosConfigurations.lqr471814-desktop = nixos-config (
+        shared-modules ++ modulesIn ./cfg/modules/desktop
+      );
     };
 }
